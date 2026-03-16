@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Job Tracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">Job Tracker</a>
+            <a href="/applications/new" class="nav-link">+ New Application</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="header">
+            <h1>My Applications</h1>
+            <p class="subtitle"><%= applications.length %> applications tracked</p>
+        </div>
+
+        <% if (applications.length === 0) { %>
+            <div class="empty-state">
+                <p>No applications yet.</p>
+                <a href="/applications/new" class="btn btn-primary">Add Your First Application</a>
+            </div>
+        <% } else { %>
+            <!-- Filter Pills -->
+            <div class="filter-pills">
+                <button class="pill pill-active" data-filter="all">All</button>
+                <button class="pill" data-filter="applied">Applied</button>
+                <button class="pill" data-filter="interview">Interview</button>
+                <button class="pill" data-filter="offer">Offer</button>
+                <button class="pill" data-filter="rejected">Rejected</button>
+            </div>
+
+            <div class="applications-grid">
+                <% applications.forEach(app => { %>
+                    <div class="application-card" data-status="<%= app.status.toLowerCase() %>">
+                        <div class="card-header">
+                            <h3><%= app.company %></h3>
+                            <span class="badge badge-<%= app.status.toLowerCase() %>"><%= app.status %></span>
+                        </div>
+                        <div class="card-body">
+                            <p class="role"><%= app.role %></p>
+                            <p class="date">Applied: <%= new Date(app.date_applied).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) %></p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="/applications/<%= app.id %>" class="btn-link">View Details</a>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+
+            <!-- Filter JavaScript -->
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const pills = document.querySelectorAll('.pill');
+                    const cards = document.querySelectorAll('.application-card');
+
+                    pills.forEach(pill => {
+                        pill.addEventListener('click', function() {
+                            const filter = this.getAttribute('data-filter');
+
+                            // Update active pill
+                            pills.forEach(p => p.classList.remove('pill-active'));
+                            this.classList.add('pill-active');
+
+                            // Filter cards
+                            cards.forEach(card => {
+                                const status = card.getAttribute('data-status');
+                                if (filter === 'all' || status === filter) {
+                                    card.style.display = '';
+                                } else {
+                                    card.style.display = 'none';
+                                }
+                            });
+                        });
+                    });
+                });
+            </script>
+        <% } %>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 Job Application Tracker</p>
+        </div>
+    </footer>
+</body>
+</html>

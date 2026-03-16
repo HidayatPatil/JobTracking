@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Job Tracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">Job Tracker</a>
+            <div class="nav-links">
+                <a href="/listings" class="nav-link">Listings</a>
+                <a href="/applications/new" class="nav-link">+ New Application</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="header-with-action">
+            <div class="header">
+                <h1>Job Listings</h1>
+                <p class="subtitle"><%= listings.length %> listings found</p>
+            </div>
+            <form action="/listings/refresh" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-primary">Refresh Listings</button>
+            </form>
+        </div>
+
+        <% if (listings.length === 0) { %>
+            <div class="empty-state">
+                <p>No job listings yet.</p>
+                <form action="/listings/refresh" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-primary">Fetch Listings</button>
+                </form>
+            </div>
+        <% } else { %>
+            <div class="table-wrapper">
+                <table class="listings-table">
+                    <thead>
+                        <tr>
+                            <th>Position</th>
+                            <th>Company</th>
+                            <th>Location</th>
+                            <th>Source</th>
+                            <th>Posted</th>
+                            <th>Description</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% listings.forEach(listing => { %>
+                            <tr>
+                                <td class="listing-title"><%= listing.title %></td>
+                                <td><%= listing.company %></td>
+                                <td><%= listing.location %></td>
+                                <td><%= listing.source %></td>
+                                <td>
+                                    <%= listing.date_posted ? new Date(listing.date_posted).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A' %>
+                                </td>
+                                <td class="listing-description">
+                                    <%= (listing.description || '').substring(0, 150) %><%= listing.description && listing.description.length > 150 ? '...' : '' %>
+                                </td>
+                                <td class="listing-actions">
+                                    <% if (listing.url) { %>
+                                        <a href="<%= listing.url %>" target="_blank" rel="noopener noreferrer" class="action-link">View</a>
+                                    <% } %>
+                                    <form action="/listings/add-to-applications" method="POST" style="display: inline;">
+                                        <input type="hidden" name="company" value="<%= listing.company %>">
+                                        <input type="hidden" name="role" value="<%= listing.title %>">
+                                        <input type="hidden" name="description" value="<%= listing.description || '' %>">
+                                        <input type="hidden" name="source" value="<%= listing.source %>">
+                                        <input type="hidden" name="link" value="<%= listing.url || '' %>">
+                                        <button type="submit" class="add-btn">+ Add</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 Job Application Tracker</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | Job Tracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- Quill Editor -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-brand">Job Tracker</a>
+            <a href="/applications/new" class="nav-link">+ New Application</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="back-link">
+            <a href="/applications/<%= application.id %>">&larr; Back to Application</a>
+        </div>
+
+        <div class="header">
+            <h1>Edit Application</h1>
+            <p class="subtitle">Update application details</p>
+        </div>
+
+        <div class="form-container">
+            <form action="/applications/<%= application.id %>/update" method="POST" class="form">
+                <div class="form-group">
+                    <label for="company">Company Name</label>
+                    <input type="text" id="company" name="company" value="<%= application.company %>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Job Title</label>
+                    <input type="text" id="role" name="role" value="<%= application.role %>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <div id="editor" style="min-height: 150px;"></div>
+                    <input type="hidden" name="description" id="description" value="<%= application.description || '' %>">
+                </div>
+
+                <div class="form-group">
+                    <label for="source">Source</label>
+                    <select id="source" name="source">
+                        <option value="">Select source...</option>
+                        <option value="LinkedIn" <%= application.source === 'LinkedIn' ? 'selected' : '' %>>LinkedIn</option>
+                        <option value="Indeed" <%= application.source === 'Indeed' ? 'selected' : '' %>>Indeed</option>
+                        <option value="Glassdoor" <%= application.source === 'Glassdoor' ? 'selected' : '' %>>Glassdoor</option>
+                        <option value="D2L" <%= application.source === 'D2L' ? 'selected' : '' %>>D2L</option>
+                        <option value="Word of Mouth" <%= application.source === 'Word of Mouth' ? 'selected' : '' %>>Word of Mouth</option>
+                        <option value="Other" <%= application.source === 'Other' ? 'selected' : '' %>>Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="link">Job Posting Link</label>
+                    <input type="url" id="link" name="link" value="<%= application.link || '' %>" placeholder="https://...">
+                </div>
+
+                <div class="form-group">
+                    <label for="date_applied">Date Applied</label>
+                    <input type="date" id="date_applied" name="date_applied" value="<%= application.date_applied.toISOString().split('T')[0] %>" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="status">Status</label>
+                    <select id="status" name="status" required>
+                        <option value="Applied" <%= application.status === 'Applied' ? 'selected' : '' %>>Applied</option>
+                        <option value="Interview" <%= application.status === 'Interview' ? 'selected' : '' %>>Interview</option>
+                        <option value="Offer" <%= application.status === 'Offer' ? 'selected' : '' %>>Offer</option>
+                        <option value="Rejected" <%= application.status === 'Rejected' ? 'selected' : '' %>>Rejected</option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/applications/<%= application.id %>" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <p>&copy; 2026 Job Application Tracker</p>
+        </div>
+    </footer>
+
+    <!-- Quill Editor JS -->
+    <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
+    <script>
+        var quill = new Quill('#editor', {
+            theme: 'snow',
+            placeholder: 'Job description, requirements, notes...',
+            modules: {
+                toolbar: [
+                    ['bold', 'italic', 'underline'],
+                    [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                    ['link'],
+                    ['clean']
+                ]
+            }
+        });
+
+        // Load existing content
+        var existingContent = document.querySelector('#description').value;
+        if (existingContent) {
+            quill.root.innerHTML = existingContent;
+        }
+
+        // Sync Quill content to hidden input on form submit
+        document.querySelector('form').onsubmit = function() {
+            var description = document.querySelector('#description');
+            description.value = quill.root.innerHTML;
+        };
+    </script>
+</body>
+</html>
